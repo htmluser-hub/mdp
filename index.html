@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mot de Passe Extrême</title>
+<style>
+body {
+    background:#111;
+    color:#eee;
+    font-family:Arial;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+}
+input {
+    padding:10px;
+    font-size:16px;
+    margin-top:10px;
+    width:300px;
+    border-radius:5px;
+    border:none;
+}
+button {
+    margin-top:10px;
+    padding:10px;
+    font-size:16px;
+    border-radius:5px;
+    border:none;
+    cursor:pointer;
+    background:#28a;
+    color:#fff;
+}
+#message {
+    margin-top:20px;
+    font-size:14px;
+    max-width:90%;
+    text-align:center;
+}
+</style>
+</head>
+<body>
+
+<h1>🔐 Mot de passe extrême (visible)</h1>
+
+<!-- ICI : input normal, pas "password" -->
+<input type="text" id="password" placeholder="Tape ton mot de passe ici">
+
+<button onclick="verifier()">Valider</button>
+<div id="message"></div>
+
+<script>
+// 345 règles générées automatiquement
+const lettres = "abcdefghijklmnopqrstuvwxyz";
+const regles = [];
+
+for(let i=1; i<=345; i++){
+    let type = Math.floor(Math.random()*5);
+    let rule = {numero:i, description:"", check: ()=>true};
+    
+    switch(type){
+        case 0:
+            let min = Math.floor(Math.random()*5)+5;
+            rule.description = `Doit avoir au moins ${min} caractères`;
+            rule.check = pwd => pwd.length >= min;
+            break;
+        case 1:
+            let lettre = lettres[Math.floor(Math.random()*lettres.length)];
+            rule.description = `Ne doit pas contenir la lettre "${lettre}"`;
+            rule.check = pwd => !pwd.toLowerCase().includes(lettre);
+            break;
+        case 2:
+            rule.description = `Doit contenir au moins un chiffre`;
+            rule.check = pwd => /\d/.test(pwd);
+            break;
+        case 3:
+            rule.description = `Doit contenir une majuscule`;
+            rule.check = pwd => /[A-Z]/.test(pwd);
+            break;
+        case 4:
+            rule.description = `Doit contenir un caractère spécial (!@#$%^&*)`;
+            rule.check = pwd => /[!@#$%^&*]/.test(pwd);
+            break;
+    }
+    regles.push(rule);
+}
+
+function verifier(){
+    const pwd = document.getElementById("password").value;
+    const messageDiv = document.getElementById("message");
+    
+    for(let r of regles){
+        if(!r.check(pwd)){
+            messageDiv.innerText = `❌ Règle ${r.numero} non respectée : ${r.description}`;
+            return;
+        }
+    }
+    messageDiv.innerText = `✅ Parfait ! Les 345 règles sont respectées !`;
+}
+</script>
+
+</body>
+</html>
